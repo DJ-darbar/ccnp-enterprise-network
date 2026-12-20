@@ -5,12 +5,9 @@
 ![Protocols](https://img.shields.io/badge/Routing-OSPF%20%7C%20EIGRP%20%7C%20eBGP-2E7D32?style=flat-square)
 ![Redundancy](https://img.shields.io/badge/High%20Availability-HSRP%20%7C%20LACP%20%7C%20Dual--WAN-EF6C00?style=flat-square)
 
-An enterprise-grade, multi-site network infrastructure designed, implemented, and verified in **Cisco Packet Tracer**. The architecture demonstrates redundant campus switching, first-hop gateway load balancing, multi-area OSPF, dual-homed eBGP internet connectivity with PAT/NAT overload, and site-to-site branch connectivity over a GRE tunnel running EIGRP with mutual route redistribution.
+An enterprise-grade, multi-site network infrastructure designed, implemented, and verified in **Cisco Packet Tracer**. The architecture demonstrates redundant campus switching, first-hop gateway load balancing, multi-area OSPF, dual-homed eBGP internet connectivity with PAT/NAT overload, and site-to-site branch connectivity over a GRE tunnel running EIGRP with one-way route redistribution (`EIGRP → OSPF`).
 
 ![Network Topology](topology/topology_diagram.png)
-
----
-
 ## Architecture Overview
 
 The infrastructure is divided into three operational zones:
@@ -18,9 +15,6 @@ The infrastructure is divided into three operational zones:
 1. **Headquarters (HQ):** Collapsed Core/Distribution design built on dual Cisco 3560 Layer 3 switches (`HQ-Core-1`, `HQ-Core-2`) and dual Cisco 2960 Access switches (`HQ-Acc-1`, `HQ-Acc-2`), segmented into User, IT/Voice, DMZ, and Management VLANs.
 2. **WAN / Internet:** Dual-homed external edge (`HQ-Edge-1`, `HQ-Edge-2` in AS `65001`) peering via eBGP with two independent service providers (`ISP-1` in AS `65100` and `ISP-2` in AS `65200`) for automatic WAN failover.
 3. **Branch Office:** Remote site (`Branch-R1`, `Branch-SW1`) connected to HQ across the WAN via a point-to-point GRE tunnel (`Tunnel0`), exchanging internal prefixes dynamically via EIGRP redistributed into HQ's OSPF domain.
-
----
-
 ## Core Technologies & Features
 
 ### Layer 2 Switching & Security
@@ -39,10 +33,8 @@ The infrastructure is divided into three operational zones:
 
 - **Multi-Area OSPF (Process `1`):** Core-to-Edge routing with dynamic default route propagation (`default-information originate`) and external EIGRP route injection.
 - **Dual-Homed eBGP & PAT (NAT Overload):** Edge routers peer with `ISP-1` and `ISP-2` while translating RFC 1918 internal subnets (`10.0.0.0/8`) to edge WAN interfaces.
-- **GRE Tunnel & EIGRP (AS `100`):** Point-to-point overlay (`172.16.0.0/30`) between `HQ-Edge-1` and `Branch-R1` with mutual OSPF/EIGRP redistribution. _(Implemented with standard GRE due to Cisco Packet Tracer `securityk9` license limitations for IPsec)._
-
----
-
+- **GRE Tunnel & EIGRP (AS `100`):** Point-to-point overlay (`172.16.0.0/30`) between `HQ-Edge-1` and `Branch-R1` with one-way `EIGRP → OSPF` redistribution. _(Implemented with standard GRE due to Cisco Packet Tracer `securityk9` license limitations for IPsec)._
+  - **GRE Recursion Prevention:** To prevent `%TUN-5-RECURDOWN` in Packet Tracer, `/32` underlay static host routes (`203.0.113.5/32` on `HQ-Edge-1` and `203.0.113.1/32` on `Branch-R1`) pin the tunnel endpoints to the ISP underlay alongside one-way redistribution (`EIGRP → OSPF`) and a branch static summary route (`10.10.0.0/16` via `172.16.0.1`).
 ## IP Addressing & VLAN Plan
 
 | Zone / Link               | VLAN | Subnet                       | VIP / Gateway | Device Interface Assignments                                       |
@@ -56,13 +48,10 @@ The infrastructure is divided into three operational zones:
 | **HQ-Edge-1 ↔ ISP-1**     |  —   | `203.0.113.0/30`             | —             | `HQ-Edge-1 (Gig0/1)`: `.1` \| `ISP-1 (Gig0/0)`: `.2`               |
 | **HQ-Edge-2 ↔ ISP-2**     |  —   | `198.51.100.0/30`            | —             | `HQ-Edge-2 (Gig0/1)`: `.1` \| `ISP-2 (Gig0/0)`: `.2`               |
 | **ISP-1 ↔ ISP-2**         |  —   | `192.0.2.0/30`               | —             | `ISP-1 (Gig0/2)`: `.1` \| `ISP-2 (Gig0/2)`: `.2`                   |
-| **ISP-1 ↔ Branch-R1**     |  —   | `203.0.113.4/30`             | —             | `ISP-1 (Gig0/1)`: `.5` \| `Branch-R1 (Gig0/1)`: `.6`               |
+| **ISP-1 ↔ Branch-R1**     |  —   | `203.0.113.4/30`             | —             | `ISP-1 (Gig0/1)`: `.6` \| `Branch-R1 (Gig0/1)`: `.5`               |
 | **GRE Tunnel (`Tun0`)**   |  —   | `172.16.0.0/30`              | —             | `HQ-Edge-1`: `.1` \| `Branch-R1`: `.2`                             |
 | **Branch LAN**            |  —   | `10.20.10.0/24`              | `10.20.10.1`  | `Branch-R1 (Gig0/0)`: `.1` \| `PC-Branch-1`: `.10`                 |
-| **Simulated Internet**    |  —   | `8.8.8.8/32` \| `1.1.1.0/24` | —             | `ISP-1 (Lo0)`: `8.8.8.8` \| `ISP-2 (Lo0)`: `1.1.1.1`               |
-
----
-
+| **Simulated Internet**    |  —   | `8.8.8.8/32` \| `1.1.1.1/32` | —             | `ISP-1 (Lo0)`: `8.8.8.8` \| `ISP-2 (Lo0)`: `1.1.1.1`               |
 ## Verification & Failover Scenarios
 
 ### 1. End-to-End Connectivity
@@ -83,7 +72,7 @@ Verified full ICMP reachability from `PC-HQ-1` (`10.10.10.10`) to:
 
 ### 4. Key Verification Commands
 
-````ios
+```ios
 ! Layer 2, HSRP & OSPF on HQ-Core-1 / HQ-Core-2
 show etherchannel summary
 show standby brief
@@ -97,12 +86,15 @@ show ip nat translations
 
 ! Access Port Security on HQ-Acc-1 / HQ-Acc-2
 show port-security interface fa0/1
+```
 
 ## Repository Structure
 
 ```text
 ccnp-enterprise-network/
 ├── README.md
+├── LICENSE
+├── .gitignore
 ├── topology/
 │   ├── enterprise_net.pkt
 │   └── topology_diagram.png
@@ -114,4 +106,4 @@ ccnp-enterprise-network/
     ├── Branch-R1.txt
     ├── ISP-1.txt
     └── ISP-2.txt
-````
+```

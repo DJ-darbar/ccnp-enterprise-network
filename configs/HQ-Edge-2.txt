@@ -2,7 +2,7 @@
 version 15.1
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
-no service password-encryption
+service password-encryption
 !
 hostname HQ-Edge-2
 !
@@ -72,7 +72,6 @@ router bgp 65001
  neighbor 198.51.100.2 remote-as 65200
  network 198.51.100.0 mask 255.255.255.252
 !
-ip nat inside source list 1 interface GigabitEthernet0/1 overload
 ip nat inside source list 10 interface GigabitEthernet0/1 overload
 ip classless
 ip route 0.0.0.0 0.0.0.0 198.51.100.2 
@@ -80,7 +79,7 @@ ip route 0.0.0.0 0.0.0.0 198.51.100.2
 ip flow-export version 9
 !
 !
-access-list 10 permit 10.10.0.0 0.0.255.25
+access-list 10 permit 10.0.0.0 0.255.255.255
 !
 !
 !
@@ -96,4 +95,3 @@ line vty 0 4
 !
 !
 end
-

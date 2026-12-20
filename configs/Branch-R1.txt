@@ -2,7 +2,7 @@
 version 15.1
 no service timestamps log datetime msec
 no service timestamps debug datetime msec
-no service password-encryption
+service password-encryption
 !
 hostname Branch-R1
 !
@@ -66,11 +66,14 @@ interface Vlan1
  shutdown
 !
 router eigrp 100
+ passive-interface GigabitEthernet0/0
  network 10.20.10.0 0.0.0.255
  network 172.16.0.0 0.0.0.3
 !
 ip classless
 ip route 0.0.0.0 0.0.0.0 203.0.113.6 
+ip route 10.10.0.0 255.255.0.0 172.16.0.1
+ip route 203.0.113.1 255.255.255.255 203.0.113.6
 !
 ip flow-export version 9
 !
@@ -90,4 +93,3 @@ line vty 0 4
 !
 !
 end
-
