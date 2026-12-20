@@ -64,6 +64,7 @@ router ospf 1
  router-id 20.20.20.20
  log-adjacency-changes
  network 10.10.255.4 0.0.0.3 area 0
+ default-information originate
 !
 router bgp 65001
  bgp log-neighbor-changes
@@ -71,6 +72,7 @@ router bgp 65001
  neighbor 198.51.100.2 remote-as 65200
  network 198.51.100.0 mask 255.255.255.252
 !
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
 ip nat inside source list 10 interface GigabitEthernet0/1 overload
 ip classless
 ip route 0.0.0.0 0.0.0.0 198.51.100.2 
@@ -78,7 +80,7 @@ ip route 0.0.0.0 0.0.0.0 198.51.100.2
 ip flow-export version 9
 !
 !
-access-list 10 permit 10.10.0.0 0.0.255.255
+access-list 10 permit 10.10.0.0 0.0.255.25
 !
 !
 !

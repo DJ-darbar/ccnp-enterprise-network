@@ -13,7 +13,7 @@ hostname HQ-Edge-1
 !
 !
 !
-no ip cef
+ip cef
 no ipv6 cef
 !
 !
@@ -72,7 +72,7 @@ router eigrp 100
  network 172.16.0.0 0.0.0.3
 !
 router ospf 1
- router-id 10.10.10.10
+ router-id 10.255.0.1
  log-adjacency-changes
  redistribute eigrp 100 subnets 
  network 10.10.255.0 0.0.0.3 area 0
@@ -92,7 +92,6 @@ ip route 0.0.0.0 0.0.0.0 203.0.113.2
 ip flow-export version 9
 !
 !
-access-list 10 permit 10.10.0.0 0.0.255.255
 access-list 1 permit 10.0.0.0 0.255.255.255
 !
 !

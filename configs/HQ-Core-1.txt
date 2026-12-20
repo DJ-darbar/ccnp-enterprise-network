@@ -141,11 +141,12 @@ interface Vlan99
  standby 99 preempt
 !
 router ospf 1
- router-id 1.1.1.1
+ router-id 10.255.0.11
  log-adjacency-changes
  passive-interface Vlan10
  passive-interface Vlan20
  passive-interface Vlan30
+ passive-interface Vlan99
  network 10.10.255.0 0.0.0.3 area 0
  network 10.10.30.0 0.0.0.255 area 0
  network 10.10.99.0 0.0.0.255 area 0
